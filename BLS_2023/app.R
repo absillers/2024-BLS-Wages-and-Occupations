@@ -57,9 +57,9 @@ ui <- page_fluid(
   width = 3),
 
   mainPanel (
+    src = "https://clausa.app.carto.com/map/450bff23-ef4b-49e0-bfd9-ae69cbcd1860",
     width = 9,
     leafletOutput(outputId = "map", width = "100%", height = "85vh")
-    #column(width = 6, leafletOutput(outputId = "map")),
   ),
 ))
 
@@ -67,7 +67,9 @@ ui <- page_fluid(
 # --- SERVER LOGIC ---
 server <- function(input, output, session) {
 
-  #base layer
+  carto_url <- "https://{s}://{z}/{x}/{y}{r}.png?api_key=YOUR_API_KEY"
+  
+  
   base_map <- paste0(switch(
     'CartoDB.Positron',
     'CartoDB'="https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png",
@@ -129,11 +131,13 @@ server <- function(input, output, session) {
       occupation <- input$subvalue}
     
     cols <- hcl.colors(10, palette = "GnBu")
-    half_cols <- cols[1:5]
+    half_cols <- cols[1:9]
+    
+    #10 is the lowest
     
     #Define color palette
     pal <- colorNumeric(
-      palette = cols,
+      palette = half_cols,
       reverse = TRUE,
       domain = selected_metric
     )
