@@ -2,14 +2,14 @@ library(shiny)
 library(leaflet)
 library(dplyr)
 library(sf)
+library(bslib)
 library(shinyWidgets)
 library(plotly)
 
-#replace plotly when new county chosen /when new index
-#
-
-
 #2024 data
+
+
+
 
 r_shiny_bls_data <- readRDS("C:/Users/annas/OneDrive/R-Map/BLS_2023/r_shiny_bls_data.rds")
 
@@ -20,7 +20,7 @@ data_types_names <- c("Total employment", "Jobs per 1,000", "Location Quotient",
                       "Hourly Median (Wage)", "Hourly Median (Wage)")
 
 # --- USER INTERFACE ---
-ui <- fluidPage(
+ui <- page_fluid(
   titlePanel(
     title = tags$span("Occupation by MSA", style = "font-family: 'Calibri', serif; font-size: 32px;")
     ),
@@ -36,30 +36,40 @@ ui <- fluidPage(
         label = "Select Occupation:",
         choices = NULL),
 
-      radioGroupButtons(
-        inputId = "data_value",
-        label = "Choose data:",
-        choices = c(setNames(unlist(data_types), unlist(data_types_names))),
-        individual = TRUE,
-        selected = "TOT_EMP",
-        status = "primary",
-        checkIcon = list(
-          yes = icon("check")
-        )
-      ),
-      verbatimTextOutput("result"),
-      verbatimTextOutput("click_info"),
-      width = 3),
-  
-    fluidRow(
-      column(width = 6, leafletOutput(outputId = "map")),
-      column(width = 6, plotlyOutput(outputId = "chart"))
+  radioGroupButtons(
+    inputId = "data_value",
+    label = "Choose data type:",
+    choiceValues = data_types,
+    choiceNames  = list(
+                  tooltip(span("Total employment"), "Total employment", placement = "bottom"),
+                   tooltip(span("Jobs per 1,000"), "Details about Option B", placement = "bottom"),
+                   tooltip(span("Location Quotient"), "Details about Option C", placement = "bottom"),
+                   tooltip(span('Hourly Mean (Wage)'), "Details about Option C", placement = "bottom"),
+                   tooltip(span("Annual Mean (Wage)"), "Details about Option C", placement = "bottom"),
+                   tooltip(span("Hourly Median (Wage)"), "Details about Option C", placement = "bottom"),
+                   tooltip(span("Annual Median (Wage)"), "Details about Option C", placement = "bottom")),
+    individual = TRUE,
+    selected = "TOT_EMP",
+    status = "primary",
+    checkIcon = list(
+      yes = icon("check")
     )
-    # mainPanel(
-    #   leafletOutput(outputId = "map", height = "500px")
-    # )
+  ),
+  
+  verbatimTextOutput("result"),
+  verbatimTextOutput("click_info"),
+  width = 3),
+
+  fluidRow(
+    column(width = 6, leafletOutput(outputId = "map")),
+    column(width = 6, plotlyOutput(outputId = "chart"))
+  ),
+  # mainPanel(
+  #   leafletOutput(outputId = "map", height = "500px")
+  # )
   )
 )
+
 
 # --- SERVER LOGIC ---
 server <- function(input, output, session) {
@@ -88,12 +98,10 @@ server <- function(input, output, session) {
 
     occupation_type_input <- r_shiny_bls_data %>%
           filter(OCC_TITLE == input$metric) %>%
-          #filter(YEAR == 2023) %>%
           pull(OCC_TYPE) %>% unique()
 
         choices <- r_shiny_bls_data %>%
           filter(OCC_TYPE == occupation_type_input & OCC_GROUP == 'detailed') %>%
-          #filter(YEAR == 2023) %>%
           pull(OCC_TITLE) %>%
           unique()
 
@@ -105,9 +113,9 @@ server <- function(input, output, session) {
 
   observe({
     data <- input$data_value
-    
+
     if (input$subvalue == 'All'){
-      
+
       selected_metric <- r_shiny_bls_data %>%
         filter(OCC_TITLE == input$metric) %>%
         st_drop_geometry() %>%
@@ -185,34 +193,36 @@ server <- function(input, output, session) {
         position = "bottomright"
       )})
 
-  observeEvent(input$map_shape_click, {
-    click <- input$map_shape_click
-    clicked_polygon_geoid = click$id
-    
-    code <- r_shiny_bls_data %>%
-      st_drop_geometry() %>%
-      filter(OCC_TITLE == input$metric) %>%
-      select(OCC_CODE) %>%
-      unique() %>%
-      substr(1, 3)
+  # observeEvent(input$map_shape_click, {
+  #   click <- input$map_shape_click
+  #   clicked_polygon_geoid = click$id
+  #
+  #   code <- r_shiny_bls_data %>%
+  #     st_drop_geometry() %>%
+  #     filter(OCC_TITLE == input$metric) %>%
+  #     select(OCC_CODE) %>%
+  #     unique() %>%
+  #     substr(1, 3)
 
-    output$chart <- renderPlotly({
-      
-      r_shiny_bls_data_plot <- r_shiny_bls_data %>%
-        st_drop_geometry() %>%
-        filter(GEOID == clicked_polygon_geoid) %>%
-        filter(OCC_GROUP == 'detailed') %>%
-        filter(grepl(code, OCC_CODE))
-      
-      plot_ly(data = r_shiny_bls_data_plot, labels = ~OCC_TITLE, values = ~TOT_EMP, type = 'pie',
-              insidetextorientation = 'radial')
 
-    })
-  })
-    
+    # output$chart <- renderPlotly({
+    #   plotly_empty() %>%
+    #
+    #     r_shiny_bls_data_plot <-
+    #     r_shiny_bls_data %>%
+    #     st_drop_geometry() %>%
+    #     filter(GEOID == clicked_polygon_geoid) %>%
+    #     filter(OCC_GROUP == 'detailed') %>%
+    #     filter(grepl(code, OCC_CODE))
+    #
+    #   plot_ly(data = r_shiny_bls_data_plot, labels = ~OCC_TITLE, values = ~TOT_EMP, type = 'pie',
+    #           insidetextorientation = 'radial')
+    #
+    # })
+ # })
+
 
  }
-
-# Run the Application
 shinyApp(ui = ui, server = server)
+
 #rsconnect::deployApp(appPrimaryDoc = "app_bls.R", appDir = "C:/Users/annas/OneDrive/R-Map/BLS_2023")
