@@ -41,13 +41,14 @@ ui <- page_fluid(
     label = "Choose data type:",
     choiceValues = data_types,
     choiceNames  = list(
-                  tooltip(span("Total employment"), "Total employment", placement = "bottom"),
-                   tooltip(span("Jobs per 1,000"), "Details about Option B", placement = "bottom"),
-                   tooltip(span("Location Quotient"), "Details about Option C", placement = "bottom"),
-                   tooltip(span('Hourly Mean (Wage)'), "Details about Option C", placement = "bottom"),
-                   tooltip(span("Annual Mean (Wage)"), "Details about Option C", placement = "bottom"),
-                   tooltip(span("Hourly Median (Wage)"), "Details about Option C", placement = "bottom"),
-                   tooltip(span("Annual Median (Wage)"), "Details about Option C", placement = "bottom")),
+                  tooltip(span("Total employment"), "Estimated total employment rounded to the nearest 10", placement = "bottom"),
+                   tooltip(span("Jobs per 1,000"), "The number of jobs in the given occupation per 1,000 jobs in the given area", placement = "bottom"),
+                   tooltip(span("Location Quotient"), "The ratio of an occupation’s share of employment in a given area to that occupation’s share of employment in the U.S. as a whole", placement = "bottom"),
+                   tooltip(span('Hourly Mean (Wage)'), "Mean hourly wage", placement = "bottom"),
+                   tooltip(span("Annual Mean (Wage)"), "Mean annual wage ", placement = "bottom"),
+                   tooltip(span("Hourly Median (Wage)"), "Hourly median wage", placement = "bottom"),
+                   tooltip(span("Annual Median (Wage)"), "Annual median wage", placement = "bottom")),
+    
     individual = TRUE,
     selected = "TOT_EMP",
     status = "primary",
@@ -56,19 +57,14 @@ ui <- page_fluid(
     )
   ),
   
-  verbatimTextOutput("result"),
-  verbatimTextOutput("click_info"),
   width = 3),
 
-  fluidRow(
-    column(width = 6, leafletOutput(outputId = "map")),
-    column(width = 6, plotlyOutput(outputId = "chart"))
+  mainPanel (
+    width = 9,
+    leafletOutput(outputId = "map", width = "100%", height = "85vh")
+    #column(width = 6, leafletOutput(outputId = "map")),
   ),
-  # mainPanel(
-  #   leafletOutput(outputId = "map", height = "500px")
-  # )
-  )
-)
+))
 
 
 # --- SERVER LOGIC ---
@@ -192,35 +188,6 @@ server <- function(input, output, session) {
         title = input$metric,
         position = "bottomright"
       )})
-
-  # observeEvent(input$map_shape_click, {
-  #   click <- input$map_shape_click
-  #   clicked_polygon_geoid = click$id
-  #
-  #   code <- r_shiny_bls_data %>%
-  #     st_drop_geometry() %>%
-  #     filter(OCC_TITLE == input$metric) %>%
-  #     select(OCC_CODE) %>%
-  #     unique() %>%
-  #     substr(1, 3)
-
-
-    # output$chart <- renderPlotly({
-    #   plotly_empty() %>%
-    #
-    #     r_shiny_bls_data_plot <-
-    #     r_shiny_bls_data %>%
-    #     st_drop_geometry() %>%
-    #     filter(GEOID == clicked_polygon_geoid) %>%
-    #     filter(OCC_GROUP == 'detailed') %>%
-    #     filter(grepl(code, OCC_CODE))
-    #
-    #   plot_ly(data = r_shiny_bls_data_plot, labels = ~OCC_TITLE, values = ~TOT_EMP, type = 'pie',
-    #           insidetextorientation = 'radial')
-    #
-    # })
- # })
-
 
  }
 shinyApp(ui = ui, server = server)
