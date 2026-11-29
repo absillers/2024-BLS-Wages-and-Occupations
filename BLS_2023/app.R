@@ -130,11 +130,14 @@ server <- function(input, output, session) {
         as.numeric()
 
       occupation <- input$subvalue}
-
+    
+    cols <- hcl.colors(10, palette = "GnBu")
+    half_cols <- cols[1:5]
+    
     #Define color palette
     pal <- colorNumeric(
-      palette = "GnBu",
-      #reverse = TRUE,
+      palette = cols,
+      reverse = TRUE,
       domain = selected_metric
     )
 
@@ -161,15 +164,15 @@ server <- function(input, output, session) {
         fillColor = ~pal(selected_metric),
         weight = .5,
         opacity = 1,
-        color = "gray",
+        color = "white",
         dashArray = "",
-        fillOpacity = .8,
+        fillOpacity = 1,
         highlightOptions = highlightOptions(
           weight = 1.3,
           opacity = 1,
-          color = "gray",
+          color = "white",
           dashArray = "",
-          fillOpacity = .8,
+          fillOpacity = 1,
           bringToFront = TRUE
         ),
         layerId = ~GEOID,
