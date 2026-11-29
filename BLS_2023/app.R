@@ -59,6 +59,7 @@ ui <- page_fluid(
   mainPanel (
     width = 9,
     leafletOutput(outputId = "map", width = "100%", height = "85vh")
+    #column(width = 6, leafletOutput(outputId = "map")),
   ),
 ))
 
