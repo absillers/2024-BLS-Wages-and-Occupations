@@ -4,7 +4,10 @@ library(dplyr)
 library(sf)
 library(bslib)
 library(shinyWidgets)
-library(plotly)
+
+#2024 data
+
+r_shiny_bls_data <- readRDS("r_shiny_bls_data.rds")
 
 occupations_major <- unique(r_shiny_bls_data$OCC_TITLE[r_shiny_bls_data$OCC_GROUP == 'major'])
 
