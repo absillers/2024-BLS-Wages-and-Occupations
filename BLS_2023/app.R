@@ -6,10 +6,6 @@ library(bslib)
 library(shinyWidgets)
 library(plotly)
 
-#2024 data
-
-r_shiny_bls_data <- readRDS("C:/Users/annas/OneDrive/R-Map/BLS_2023/r_shiny_bls_data.rds")
-
 occupations_major <- unique(r_shiny_bls_data$OCC_TITLE[r_shiny_bls_data$OCC_GROUP == 'major'])
 
 data_types <- colnames(r_shiny_bls_data)[which(colnames(r_shiny_bls_data) == "TOT_EMP"):which(colnames(r_shiny_bls_data) == "A_MEDIAN")]
@@ -19,8 +15,13 @@ data_types_names <- c("Jobs per 1,000", "Total employment", "Location Quotient",
 # --- USER INTERFACE ---
 ui <- page_fluid(
   titlePanel(
-    title = tags$span("Occupation by MSA", style = "font-family: 'Calibri', serif; font-size: 32px;")
+    title = div(
+      h3("Occupation and Wages, 2024", style = "margin-bottom: 5px;"),
+      h5("Bureau of Labor Statistics, OEWS", style = "margin-top: 2px;")
     ),
+    windowTitle = "Main Application Title" # Sets the browser tab text
+  ),
+  
   sidebarLayout(
     sidebarPanel(
       selectInput(
@@ -45,8 +46,8 @@ ui <- page_fluid(
                    tooltip(span("Annual Mean (Wage)"), "Mean annual wage ", placement = "bottom"),
                    tooltip(span("Hourly Median (Wage)"), "Hourly median wage", placement = "bottom"),
                    tooltip(span("Annual Median (Wage)"), "Annual median wage", placement = "bottom")),
-    
     individual = TRUE,
+    size = 'xs',
     selected = "JOBS_1000",
     status = "primary",
     checkIcon = list(
@@ -57,10 +58,10 @@ ui <- page_fluid(
   width = 3),
 
   mainPanel (
-    src = "https://clausa.app.carto.com/map/450bff23-ef4b-49e0-bfd9-ae69cbcd1860",
     width = 9,
     leafletOutput(outputId = "map", width = "100%", height = "85vh")
   ),
+
 ))
 
 
@@ -133,8 +134,6 @@ server <- function(input, output, session) {
     cols <- hcl.colors(10, palette = "GnBu")
     half_cols <- cols[1:9]
     
-    #10 is the lowest
-    
     #Define color palette
     pal <- colorNumeric(
       palette = half_cols,
@@ -195,5 +194,3 @@ server <- function(input, output, session) {
 
  }
 shinyApp(ui = ui, server = server)
-
-#rsconnect::deployApp(appPrimaryDoc = "app_bls.R", appDir = "C:/Users/annas/OneDrive/R-Map/BLS_2023")
