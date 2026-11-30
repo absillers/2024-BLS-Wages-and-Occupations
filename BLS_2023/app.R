@@ -13,7 +13,7 @@ r_shiny_bls_data <- readRDS("C:/Users/annas/OneDrive/R-Map/BLS_2023/r_shiny_bls_
 occupations_major <- unique(r_shiny_bls_data$OCC_TITLE[r_shiny_bls_data$OCC_GROUP == 'major'])
 
 data_types <- colnames(r_shiny_bls_data)[which(colnames(r_shiny_bls_data) == "TOT_EMP"):which(colnames(r_shiny_bls_data) == "A_MEDIAN")]
-data_types_names <- c("Total employment", "Jobs per 1,000", "Location Quotient", "Hourly Mean (Wage)", "Annual Mean (Wage)", 
+data_types_names <- c("Jobs per 1,000", "Total employment", "Location Quotient", "Hourly Mean (Wage)", "Annual Mean (Wage)", 
                       "Hourly Median (Wage)", "Hourly Median (Wage)")
 
 # --- USER INTERFACE ---
@@ -38,8 +38,8 @@ ui <- page_fluid(
     label = "Choose data type:",
     choiceValues = data_types,
     choiceNames  = list(
+                  tooltip(span("Jobs per 1,000"), "The number of jobs in the given occupation per 1,000 jobs in the given area", placement = "bottom"),
                   tooltip(span("Total employment"), "Estimated total employment rounded to the nearest 10", placement = "bottom"),
-                   tooltip(span("Jobs per 1,000"), "The number of jobs in the given occupation per 1,000 jobs in the given area", placement = "bottom"),
                    tooltip(span("Location Quotient"), "The ratio of an occupation’s share of employment in a given area to that occupation’s share of employment in the U.S. as a whole", placement = "bottom"),
                    tooltip(span('Hourly Mean (Wage)'), "Mean hourly wage", placement = "bottom"),
                    tooltip(span("Annual Mean (Wage)"), "Mean annual wage ", placement = "bottom"),
@@ -47,7 +47,7 @@ ui <- page_fluid(
                    tooltip(span("Annual Median (Wage)"), "Annual median wage", placement = "bottom")),
     
     individual = TRUE,
-    selected = "TOT_EMP",
+    selected = "JOBS_1000",
     status = "primary",
     checkIcon = list(
       yes = icon("check")
