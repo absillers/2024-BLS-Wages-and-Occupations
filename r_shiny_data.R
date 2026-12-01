@@ -3,9 +3,6 @@ library(tidyverse)
 library(dplyr)
 library(sf)
 library(data.table)
-library(fuzzyjoin)
-
-setwd('C:/Users/annas/OneDrive/R-Map')
 
 years <- seq(2016, 2024)
 file.list <- paste0("MSA_M", years, '_dl.xlsx')
@@ -32,13 +29,12 @@ for (i in c(1:9)){
     assign(names[i], as.data.frame(data_list[[i]]), envir = .GlobalEnv)
 }
 
-#dfs <- list(MSA_2016, MSA_2017, MSA_2018, MSA_2019, MSA_2020, MSA_2021, MSA_2022, MSA_2023, MSA_2024)
-#r_shiny_bls_data <- do.call(rbind, dfs)
+dfs <- list(MSA_2016, MSA_2017, MSA_2018, MSA_2019, MSA_2020, MSA_2021, MSA_2022, MSA_2023, MSA_2024)
+
 
 ###
 
-r_shiny_bls_data <- MSA_2024
-
+r_shiny_bls_data <- do.call(rbind, dfs)
 
 #add shapefile data
 census_url <- "https://www2.census.gov/programs-surveys/cbp/technical-documentation/reference/metro-area-geography-reference/msa_county_reference22.txt"
@@ -70,44 +66,33 @@ GEOID <- data.frame(
 GEOID$AREA_TITLE <- gsub("(.*)(\\, \\w\\w)(.*)", "\\1\\2", GEOID$area)
 GEOID <- unique(GEOID[,c(1,6)])
 
-#remove second state from MSA
-r_shiny_bls_data$AREA_TITLE <- gsub("(\\s\\D\\D)(-)(\\D\\D.*)", "\\1", r_shiny_bls_data$AREA_TITLE)
-r_shiny_bls_data <- left_join(r_shiny_bls_data, GEOID, by = "AREA_TITLE") #find the GEOIDs
+r_shiny_bls_data <- left_join(r_shiny_bls_data, GEOID, by = "AREA_TITLE")
 
-##still 81 left (including some PR)
-GEOID$no_match <- ifelse(GEOID$GEOID %in% r_shiny_bls_data$GEOID, 1, 0)
-
-GEOID$first_city <- sub("(^[^-]+)(-|,).*", "\\1", GEOID$AREA_TITLE)
-GEOID$first_city <- ifelse(GEOID$no_match == 1, NA, GEOID$first_city)
-GEOID$GEOID_alt <- GEOID$GEOID
-
-r_shiny_bls_data$first_city <- sub("(^[^-]+)(-|,).*", "\\1", r_shiny_bls_data$AREA_TITLE)
-
-r_shiny_bls_data <- left_join(r_shiny_bls_data, GEOID[c(4,5)], by = "first_city") #find the GEOIDs
-
-r_shiny_bls_data$GEOID <- ifelse(is.na(r_shiny_bls_data$GEOID), r_shiny_bls_data$GEOID_alt, r_shiny_bls_data$GEOID)
-
-r_shiny_bls_data$GEOID[r_shiny_bls_data$AREA_TITLE == "Portsmouth, NH"] <- NA
-r_shiny_bls_data$GEOID[r_shiny_bls_data$AREA_TITLE == "Danbury, CT"] <- 14860
-r_shiny_bls_data$GEOID[r_shiny_bls_data$AREA_TITLE == "The Villages, FL"] <- 48680
-r_shiny_bls_data$GEOID[r_shiny_bls_data$AREA_TITLE == "Prescott, AZ"] <- 39150
-r_shiny_bls_data$GEOID_alt <- NULL
 #find GEOID
 
-my_shapefile <- st_read("cb_2025_us_cbsa_500k.shp")
+my_shapefile <- st_read("C:/Users/annas/OneDrive/Github/plotly_bls_map/cbsa_shape/cb_2025_us_cbsa_500k.shp")
 
-
-#find the polygons
 r_shiny_bls_data <- r_shiny_bls_data %>%
-  left_join(my_shapefile[c(4,10)], by = 'GEOID') %>%
-  filter(!is.na(GEOID)) %>%
+  #left_join(my_shapefile[c(4,10)], by = 'GEOID') %>%
+  #filter(!is.na(GEOID)) %>%
   st_as_sf(sf_column_name  = "geometry") %>%
   st_transform(4326)
 
-r_shiny_bls_data$OCC_TYPE <- substr(r_shiny_bls_data$OCC_CODE, 1, 2)
 
-r_shiny_bls_data$OCC_TITLE <- gsub(" Occupations", "", r_shiny_bls_data$OCC_TITLE)
 
-saveRDS(r_shiny_bls_data, file = "C:/Users/annas/OneDrive/R-Map/BLS_2023/r_shiny_bls_data.rds", compress = 'xz')
 
-#rsconnect::writeManifest()
+
+msa_employment_2025 <- read.csv("C:/Users/annas/OneDrive/Github/plotly_bls_map/plotly_msa_employment.csv")
+my_shapefile <- st_read("C:/Users/annas/OneDrive/Github/plotly_bls_map/cbsa_shape/cb_2025_us_cbsa_500k.shp")
+
+occupations <- unique(msa_employment_2025$Occupation)
+occupations_names <- gsub("Occupations \\(.*", "", occupations)
+
+
+msa_employment_2025 <- msa_employment_2025 %>%
+  mutate(GEOID = as.character(GEOID)) %>%
+  left_join(my_shapefile[c(4,10)], by = 'GEOID')%>%
+  filter(!is.na(GEOID)) %>%
+  filter(!is.na(Percent)) %>%
+  st_as_sf(sf_column_name  = "geometry") %>%
+  st_transform(4326)
