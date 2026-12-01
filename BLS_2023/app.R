@@ -40,7 +40,7 @@ ui <- page_fluid(
   radioGroupButtons(
     inputId = "data_value",
     label = "Choose data type:",
-    choiceValues = data_types,
+    choiceValues = data_types[c(2,1,3:7)],
     choiceNames  = list(
                   tooltip(span("Jobs per 1,000"), "The number of jobs in the given occupation per 1,000 jobs in the given area", placement = "bottom"),
                   tooltip(span("Total employment"), "Estimated total employment rounded to the nearest 10", placement = "bottom"),
@@ -189,8 +189,9 @@ server <- function(input, output, session) {
       # Add legend
       addLegend(
         pal = pal,
-        values = ~selected_metric,
+        values = ~selected_metric %>% na.omit(),
         opacity = 0.7,
+        #values = na.omit(my_data$value),
         title = input$metric,
         position = "bottomright"
       )})
