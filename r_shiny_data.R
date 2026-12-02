@@ -122,4 +122,3 @@ r_shiny_bls_data$OCC_TITLE <- gsub(" Occupations", "", r_shiny_bls_data$OCC_TITL
 
 
 ##compare to the file in BLS
-#saveRDS(r_shiny_bls_data, file = "C:/Users/annas/OneDrive/R-Map/BLS_2023/r_shiny_bls_data.rds", compress = 'xz')
