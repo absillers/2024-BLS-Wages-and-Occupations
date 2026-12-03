@@ -33,8 +33,6 @@ for (i in c(1:9)){
 #r_shiny_bls_data <- do.call(rbind, dfs)
 
 r_shiny_bls_data <- data.frame(MSA_2024)
-###this is good 
-
 
 #add shapefile data
 census_url <- "https://www2.census.gov/programs-surveys/cbp/technical-documentation/reference/metro-area-geography-reference/msa_county_reference22.txt"
